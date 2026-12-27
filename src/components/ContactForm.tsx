@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
 
 const GARY_EMAIL = "garyvisionary@gmail.com";
-const FORM_ENDPOINT = `https://formsubmit.co/ajax/${GARY_EMAIL}`;
+const FORM_ENDPOINT = "https://api.web3forms.com/submit";
+const WEB3FORMS_ACCESS_KEY = "a011619a-d175-4a94-9b70-d4d88490e5c9";
+const SUBMIT_TIMEOUT_MS = 15_000;
 
 type Errors = {
   restaurant?: string;
@@ -25,8 +27,7 @@ function mockupMailto(restaurant: string, contact: string) {
 
 function submissionSucceeded(payload: unknown) {
   if (!payload || typeof payload !== "object") return false;
-  const success = (payload as { success?: unknown }).success;
-  return success === true || success === "true";
+  return (payload as { success?: unknown }).success === true;
 }
 
 export function ContactForm() {
@@ -65,17 +66,20 @@ export function ContactForm() {
     }
 
     setSending(true);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
     try {
       const response = await fetch(FORM_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: "New Free Restaurant Mockup Request — " + name,
+          from_name: "garyvisionary.com",
+          botcheck: honey,
           restaurant: name,
           contact: reach,
-          _subject: "New Free Restaurant Mockup Request — " + name,
-          _template: "table",
-          _captcha: "false",
-          _honey: honey,
         }),
       });
       const payload: unknown = await response.json().catch(() => null);
@@ -87,6 +91,7 @@ export function ContactForm() {
     } catch {
       setFailed(true);
     } finally {
+      window.clearTimeout(timeoutId);
       setSending(false);
     }
   };
@@ -168,7 +173,7 @@ export function ContactForm() {
               <input
                 className="contact-honey"
                 type="text"
-                name="_honey"
+                name="botcheck"
                 value={honey}
                 onChange={(event) => setHoney(event.target.value)}
                 tabIndex={-1}
