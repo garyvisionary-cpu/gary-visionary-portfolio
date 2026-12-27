@@ -18,4 +18,4 @@ npm run build
 npm run preview
 ```
 
-The page includes a before-and-after comparison, five East Valley restaurant website examples that open into interactive demo sites, flexible packages, and a free concept form. The form validates the restaurant name and contact details in the browser, then shows a confirmation. No backend is required.
+The page includes a before-and-after comparison, five East Valley restaurant website examples that open into interactive demo sites, flexible packages, and a free concept form. The form validates the restaurant name and contact details in the browser, then submits to Web3Forms and shows a confirmation.
